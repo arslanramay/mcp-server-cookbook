@@ -1,10 +1,10 @@
-# mcp-server-cookbook
+# MCP Server Cookbook: Build, Test and Deploy Model Context Protocol Servers in Python and TypeScript
 
 How to build, secure, test and deploy MCP (Model Context Protocol) servers in Python and TypeScript, one runnable lesson at a time.
 
 Every lesson is a small server in both languages with its own tests and a short guide. Every command in the guides was run against the current official SDKs (Python `mcp` 2.3.0, TypeScript `@modelcontextprotocol/server` 2.4.0) and the 2026-07-28 specification. Where something could not be run, such as a cloud deployment, the guide says so.
 
-It needs no API keys, no cloud account and no network once dependencies are installed.
+It is for developers who want to build an MCP server in Python or TypeScript and take it to production. It needs no API keys, no cloud account and no network once dependencies are installed.
 
 ## Contents
 
@@ -14,6 +14,7 @@ It needs no API keys, no cloud account and no network once dependencies are inst
 - [Repository layout](#repository-layout)
 - [Versions](#versions)
 - [FAQ](#faq)
+- [Related repositories](#related-repositories)
 - [Contributing](#contributing)
 - [License](#license)
 
@@ -116,6 +117,10 @@ Both SDKs changed a great deal in their 2.x releases. If a tutorial imports `Fas
 
 A program that offers tools, resources and prompts to AI applications over the Model Context Protocol, an open standard. A **tool** is a function the model can call (search notes, create a ticket). A **resource** is data the application can load into context (a file, a record). A **prompt** is a template the user can pick. The application (the **host**: Claude Desktop, Claude Code, Cursor, VS Code, your own agent) runs an MCP **client** that connects to your server. You write the server once and every MCP host can use it. Start with [lesson 01](lessons/01-hello-tool/README.md).
 
+### Should I write my MCP server in Python or TypeScript?
+
+Either works. Every lesson here is a small server in both languages, with its own tests, so you can compare them side by side. Use the language your team already runs. If you know Express, the TypeScript servers will look familiar; if you know FastAPI, the Python ones will. See [Quick start](#quick-start) and the [lessons](#lessons).
+
 ### How do I build an MCP server in Python?
 
 Install the official SDK (`pip install "mcp[cli]"`), create an `MCPServer`, and decorate functions with `@mcp.tool()`. Type hints become the input schema and the docstring becomes the description. `mcp.run()` serves it over stdio. [Lesson 01](lessons/01-hello-tool/README.md) is the minimal version; [lesson 07](lessons/07-project-notes/README.md) is a realistic one.
@@ -148,7 +153,7 @@ Beyond authentication: keep tools read-only unless writes are needed, ask the hu
 
 Connect a real MCP client to the server in the same process and call tools as a host would: `Client(mcp)` in Python, or a Streamable HTTP client pointed at `createMcpHandler(factory).fetch` in TypeScript. Snapshot the tool list so contract changes are deliberate. [Lesson 08](lessons/08-testing/README.md) covers the patterns.
 
-### How do I deploy an MCP server?
+### How do I deploy an MCP server to AWS Lambda or Cloud Run?
 
 Package it as a container that serves Streamable HTTP on a port, add your public hostname to the server's `Host` allowlist, and put authentication in front. Because 2026-07-28 requests are stateless, serverless platforms such as AWS Lambda (with the Lambda Web Adapter) and Google Cloud Run work without sticky sessions. [Lesson 09](lessons/09-deploy/README.md) has the files; they were not deployed as part of this repository.
 
@@ -159,6 +164,17 @@ The SDKs protect local servers against DNS rebinding by accepting only `localhos
 ### My stdio server works when I run it but the host says it cannot connect. Why?
 
 Usually something is writing to stdout, which is the protocol channel. Send logs to stderr (`console.error`, Python's `logging`). See [lesson 01](lessons/01-hello-tool/README.md#things-that-trip-people-up).
+
+## Related repositories
+
+- [production-ai-backend](https://github.com/arslanramay/production-ai-backend) — go here for a FastAPI service with API keys, rate limits and retries, the same concerns lesson 07 touches for MCP
+- [rag-pipeline-cookbook](https://github.com/arslanramay/rag-pipeline-cookbook) — go here to build the retrieval that an MCP tool could expose
+- [ai-agent-frameworks-compared](https://github.com/arslanramay/ai-agent-frameworks-compared) — go here to see agents in several frameworks that call tools
+- [llm-evals-and-guardrails-guide](https://github.com/arslanramay/llm-evals-and-guardrails-guide) — go here for defences against prompt injection, which lesson 10 also covers for MCP
+- [awesome-aws-ai-engineering](https://github.com/arslanramay/awesome-aws-ai-engineering) — go here for AWS options for deploying MCP servers
+- [awesome-gcp-ai-engineering](https://github.com/arslanramay/awesome-gcp-ai-engineering) — go here for Google Cloud options for deploying MCP servers
+- [claude-code-engineering-playbook](https://github.com/arslanramay/claude-code-engineering-playbook) — go here for how to run Claude Code, a common MCP client, on real projects
+- [ai-engineering-toolkit](https://github.com/arslanramay/ai-engineering-toolkit) — go here for a wider list of MCP and LLM tools
 
 ## Contributing
 
