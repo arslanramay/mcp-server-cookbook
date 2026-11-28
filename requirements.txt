@@ -1,0 +1,3 @@
+# Runtime dependency for every Python lesson. The upper bound keeps a future 3.x
+# from changing APIs underneath the examples.
+mcp[cli]>=2.3.0,<3

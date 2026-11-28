@@ -1,0 +1,39 @@
+# AWS SAM template for the lesson 07 notes server on Lambda, behind a Function URL.
+# Not deployed as part of this repository's checks. See lessons/09-deploy/README.md.
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Read-only project notes MCP server (Lambda Web Adapter)
+
+Parameters:
+  Language:
+    Type: String
+    AllowedValues: [python, typescript]
+    Default: python
+  AllowedHosts:
+    Type: String
+    Default: ""
+    Description: Comma-separated public hostnames, such as the Function URL host. Set after the first deploy.
+
+Resources:
+  NotesFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      Architectures: [arm64]
+      MemorySize: 512
+      Timeout: 30
+      Environment:
+        Variables:
+          ALLOWED_HOSTS: !Ref AllowedHosts
+      FunctionUrlConfig:
+        # The notes server has no authentication of its own. AWS_IAM keeps the URL
+        # private; switch to NONE only after adding lesson 06's bearer-token checks.
+        AuthType: AWS_IAM
+    Metadata:
+      DockerContext: ../../..
+      Dockerfile: !Sub lessons/09-deploy/${Language}/Dockerfile
+      DockerTag: !Ref Language
+
+Outputs:
+  FunctionUrl:
+    Value: !GetAtt NotesFunctionUrl.FunctionUrl

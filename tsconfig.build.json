@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": "lessons",
+    "outDir": "dist"
+  },
+  "include": ["lessons/07-project-notes/typescript/*.ts"],
+  "exclude": ["**/*.test.ts"]
+}
